@@ -36,6 +36,8 @@ local core_lsps = {
   "zls",
   "rust_analyzer",
   "bashls",
+  "gopls",
+  "goimports",
   -- "ty",  -- rust-based python lsp, however the feature set is a bit thin rn
 }
 
