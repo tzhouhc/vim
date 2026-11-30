@@ -167,6 +167,11 @@ M.views = {
       linebreak = true,
     },
   },
+  search_count_pcre = {
+    backend = "virtualtext",
+    format = { "{search_count_only}" },
+    hl_group = "NoiceVirtualText",
+  },
 }
 
 return M

@@ -42,6 +42,14 @@ if os.getenv("NERDFONT") == "2" then
   cmdline_format = nfv2_format
 end
 
+local Formatters = require("noice.text.format.formatters")
+Formatters.search_count_only = function(message, _, input)
+  local count = input:content():match("(%[%d+/%d+%])%s*$")
+  if count then
+    message:append(count)
+  end
+end
+
 return {
   {
     "folke/noice.nvim",
@@ -88,6 +96,14 @@ return {
         views = noice_views, ---@see section on views
         routes = {
           {
+            view = "search_count_pcre",
+            filter = {
+              event = "msg_show",
+              find = "^[/?].*%s+%[%d+/%d+%]%s*$",
+              ["not"] = { kind = "search_count" },
+            },
+          },
+          {
             filter = {
               -- ALL `vim.notify` messages will come here.
               -- - log level becomes the `kind` in the message.
@@ -123,6 +139,16 @@ return {
           lsp_doc_border = true, -- add a border to hover docs and signature help
         },
       })
+
+      local VirtualText = require("noice.view.backend.virtualtext")
+      local push = VirtualText.push
+
+      function VirtualText:push(message, opts)
+        if self._opts.view == "search_count_pcre" then
+          self:clear() -- 丢掉上一条 [k/N]，让 _messages[1] 永远是最新
+        end
+        push(self, message, opts)
+      end
 
       vim.api.nvim_create_augroup("Notification", { clear = true })
       -- Visible notification for recording.
